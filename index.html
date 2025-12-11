@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>orange.gg - AI for Roblox</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .floating { animation: float 6s ease-in-out infinite; }
+        .floating-delayed { animation: float 7s ease-in-out infinite; animation-delay: 1s; }
+        .floating-delayed-2 { animation: float 8s ease-in-out infinite; animation-delay: 2s; }
+        body { overflow-x: hidden; }
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .animated-gradient {
+            background-size: 200% 200%;
+            animation: gradient 15s ease infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-950 via-orange-950 to-gray-950 text-white">
+    <!-- Modal Plugin -->
+    <div id="pluginModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 p-4">
+        <div class="bg-gradient-to-br from-gray-800 to-black rounded-3xl p-8 max-w-lg w-full border border-orange-500/30 relative">
+            <button onclick="closePluginModal()" class="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg text-2xl">×</button>
+            <div class="text-center mb-6">
+                <div class="bg-orange-500 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-4xl">🔌</div>
+                <h2 class="text-3xl font-bold mb-2">Connect Studio</h2>
+                <p class="text-gray-400 text-sm">Entre ce code dans le plugin Roblox</p>
+            </div>
+            <div id="sessionCode" class="bg-black/60 rounded-lg px-4 py-3 font-mono text-orange-400 text-center text-2xl mb-6 tracking-widest"></div>
+            <button onclick="confirmConnection()" class="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold py-4 rounded-xl hover:scale-105 transition-transform">
+                ✓ I'm Connected!
+            </button>
+        </div>
+    </div>
+
+    <!-- Landing Page -->
+    <div id="landingPage">
+        <!-- Floating Oranges Background -->
+        <div class="fixed inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute top-20 right-20 floating">
+                <svg width="150" height="150" viewBox="0 0 200 200" class="drop-shadow-2xl">
+                    <defs>
+                        <radialGradient id="og1">
+                            <stop offset="0%" stop-color="#FFA500" />
+                            <stop offset="100%" stop-color="#FF8C00" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="110" r="70" fill="url(#og1)"/>
+                    <ellipse cx="80" cy="85" rx="20" ry="25" fill="white" opacity="0.4" transform="rotate(-30 80 85)"/>
+                    <ellipse cx="110" cy="35" rx="25" ry="35" fill="#7CB342" transform="rotate(20 110 35)"/>
+                    <ellipse cx="95" cy="40" rx="15" ry="25" fill="#558B2F" transform="rotate(-10 95 40)"/>
+                </svg>
+            </div>
+            <div class="absolute top-60 left-10 floating-delayed">
+                <svg width="100" height="100" viewBox="0 0 200 200" class="drop-shadow-2xl">
+                    <defs>
+                        <radialGradient id="og2">
+                            <stop offset="0%" stop-color="#FFA500" />
+                            <stop offset="100%" stop-color="#FF8C00" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="110" r="70" fill="url(#og2)"/>
+                    <ellipse cx="80" cy="85" rx="20" ry="25" fill="white" opacity="0.4" transform="rotate(-30 80 85)"/>
+                    <ellipse cx="110" cy="35" rx="25" ry="35" fill="#7CB342" transform="rotate(20 110 35)"/>
+                </svg>
+            </div>
+            <div class="absolute bottom-40 right-40 floating-delayed-2">
+                <svg width="120" height="120" viewBox="0 0 200 200" class="drop-shadow-2xl">
+                    <defs>
+                        <radialGradient id="og3">
+                            <stop offset="0%" stop-color="#FFA500" />
+                            <stop offset="100%" stop-color="#FF8C00" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="110" r="70" fill="url(#og3)"/>
+                    <ellipse cx="80" cy="85" rx="20" ry="25" fill="white" opacity="0.4" transform="rotate(-30 80 85)"/>
+                    <ellipse cx="110" cy="35" rx="25" ry="35" fill="#7CB342" transform="rotate(20 110 35)"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Navbar -->
+        <nav class="relative bg-black/30 backdrop-blur-xl border-b border-orange-500/20">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg width="50" height="50" viewBox="0 0 200 200">
+                        <circle cx="100" cy="110" r="65" fill="#FFA500"/>
+                        <ellipse cx="110" cy="35" rx="25" ry="35" fill="#7CB342" transform="rotate(20 110 35)"/>
+                    </svg>
+                    <div>
+                        <span class="text-3xl font-black bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">orange.gg</span>
+                        <p class="text-xs text-gray-400 font-medium">AI for Roblox</p>
+                    </div>
+                </div>
+                <button onclick="showApp()" class="bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold px-8 py-3 rounded-xl hover:scale-105 transition-transform shadow-lg shadow-orange-500/50">
+                    Launch App
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="relative max-w-7xl mx-auto px-6 py-24">
+            <div class="text-center mb-16">
+                <div class="inline-block bg-orange-400/10 border border-orange-400/30 rounded-full px-6 py-3 mb-8 animate-pulse">
+                    <span class="text-orange-400 text-sm font-bold">✨ Powered by Gemini AI</span>
+                </div>
+                <h1 class="text-7xl md:text-8xl font-black mb-8 leading-tight">
+                    Create Games
+                    <br />
+                    <span class="bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text text-transparent animated-gradient">10x Faster</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto">
+                    AI-powered Lua code generation for Roblox Studio. From idea to working game in seconds.
+                </p>
+                <button onclick="showApp()" class="group bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold px-12 py-5 rounded-2xl hover:scale-105 transition-all text-xl shadow-2xl shadow-orange-500/50 inline-flex items-center gap-3">
+                    Start Building
+                    <span class="group-hover:translate-x-1 transition-transform">→</span>
+                </button>
+            </div>
+
+            <!-- Code Preview -->
+            <div class="relative mt-20 transform hover:scale-[1.02] transition-transform duration-300">
+                <div class="bg-black/60 backdrop-blur-2xl rounded-3xl border border-orange-500/30 p-10 shadow-2xl">
+                    <div class="bg-gradient-to-br from-gray-900 to-black rounded-2xl overflow-hidden border border-orange-500/20">
+                        <div class="bg-black/70 p-5 border-b border-orange-500/30 flex items-center gap-3">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-sm text-gray-400 ml-4">orange.gg</span>
+                        </div>
+                        <div class="p-8">
+                            <div class="bg-orange-500/10 border border-orange-500/40 rounded-xl p-6 mb-6">
+                                <p class="text-sm text-orange-300 mb-3 flex items-center gap-2">✨ Your prompt:</p>
+                                <p class="text-white text-lg">"Create a sword that deals 50 damage"</p>
+                            </div>
+                            <div class="bg-green-500/10 border border-green-500/40 rounded-xl p-6">
+                                <p class="text-sm text-green-300 mb-3">✓ Generated:</p>
+                                <pre class="text-sm font-mono text-green-400">local tool = script.Parent
+local damage = 50
+
+tool.Activated:Connect(function()
+    -- Deal damage logic
+end)</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="relative max-w-7xl mx-auto px-6 py-32">
+            <h2 class="text-4xl md:text-5xl font-black text-center mb-20">Why Developers Love It</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="group bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-orange-500/20 hover:border-orange-500/60 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/20">
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform text-3xl shadow-lg shadow-orange-500/50">⚡</div>
+                    <h3 class="text-2xl font-bold mb-3">Lightning Fast</h3>
+                    <p class="text-gray-400 text-lg">Generate code in under 5 seconds</p>
+                </div>
+                <div class="group bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-orange-500/20 hover:border-orange-500/60 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/20">
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform text-3xl shadow-lg shadow-orange-500/50">🔌</div>
+                    <h3 class="text-2xl font-bold mb-3">Auto-Insert</h3>
+                    <p class="text-gray-400 text-lg">Scripts appear in Roblox Studio</p>
+                </div>
+                <div class="group bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-orange-500/20 hover:border-orange-500/60 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/20">
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform text-3xl shadow-lg shadow-orange-500/50">💻</div>
+                    <h3 class="text-2xl font-bold mb-3">High Quality</h3>
+                    <p class="text-gray-400 text-lg">Clean, commented Lua code</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generator App -->
+    <div id="generatorApp" class="hidden min-h-screen p-6">
+        <div class="max-w-7xl mx-auto mb-8">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-4">
+                    <button onclick="showLanding()" class="p-3 hover:bg-white/10 rounded-xl transition-colors">← Back</button>
+                    <svg width="50" height="50" viewBox="0 0 200 200">
+                        <circle cx="100" cy="110" r="65" fill="#FFA500"/>
+                        <ellipse cx="110" cy="35" rx="25" ry="35" fill="#7CB342" transform="rotate(20 110 35)"/>
+                    </svg>
+                    <div>
+                        <h1 class="text-3xl font-black bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">orange.gg</h1>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="openPluginModal()" id="pluginBtn" class="px-5 py-3 rounded-xl border-2 border-orange-500/50 hover:scale-105 flex items-center gap-2 font-bold transition-all">
+                        <span>🔌</span> <span id="pluginText">Connect Studio</span>
+                    </button>
+                    <div class="bg-white/5 rounded-xl px-6 py-3 border border-orange-500/30 flex items-center gap-2">
+                        <span>💬</span><span class="font-bold text-orange-400" id="msgCount">10</span><span class="text-gray-400">/ 10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-8">
+            <!-- Input Section -->
+            <div class="space-y-6">
+                <div class="bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-orange-500/30">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3"><span class="text-3xl">✨</span> What to create?</h2>
+                    <textarea id="promptInput" placeholder="Ex: Crée un script pour voler quand j'appuie sur F..." class="w-full h-48 bg-black/40 rounded-2xl p-6 text-lg border-2 border-orange-500/30 focus:border-orange-500 outline-none resize-none" oninput="detectLocation()"></textarea>
+                    <div id="locationInfo" class="mt-4 bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 hidden flex items-center gap-3">
+                        <span class="text-2xl">✓</span>
+                        <div>
+                            <div class="text-sm text-blue-300">📍 Emplacement détecté:</div>
+                            <div class="font-bold text-blue-400" id="detectedLoc"></div>
+                        </div>
+                    </div>
+                    <button onclick="generateCode()" id="generateBtn" class="w-full mt-6 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold py-5 rounded-2xl hover:scale-105 transition-all flex items-center justify-center gap-3 text-lg shadow-xl shadow-orange-500/50">
+                        <span id="generateIcon">✨</span> <span id="generateText">Generate</span>
+                    </button>
+                </div>
+
+                <!-- Examples -->
+                <div class="bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-orange-500/30">
+                    <h3 class="text-xl font-bold mb-5">💡 Examples</h3>
+                    <div class="space-y-3">
+                        <button onclick="setPrompt('Crée un script pour voler quand j\'appuie sur F')" class="w-full text-left p-5 bg-black/40 rounded-2xl hover:bg-black/60 border-2 border-orange-500/20 hover:border-orange-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2"><span class="text-3xl">🚀</span><div class="font-bold text-orange-400">Système de Vol</div></div>
+                            <div class="text-sm text-gray-400 pl-12">Crée un script pour voler quand j'appuie sur F</div>
+                        </button>
+                        <button onclick="setPrompt('Système de points qui s\'incrémente quand le joueur touche une partie')" class="w-full text-left p-5 bg-black/40 rounded-2xl hover:bg-black/60 border-2 border-orange-500/20 hover:border-orange-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2"><span class="text-3xl">🎯</span><div class="font-bold text-orange-400">Système de Points</div></div>
+                            <div class="text-sm text-gray-400 pl-12">Système de points qui s'incrémente quand le joueur touche une partie</div>
+                        </button>
+                        <button onclick="setPrompt('Crée une zone qui inflige des dégâts quand le joueur marche dessus')" class="w-full text-left p-5 bg-black/40 rounded-2xl hover:bg-black/60 border-2 border-orange-500/20 hover:border-orange-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2"><span class="text-3xl">⚡</span><div class="font-bold text-orange-400">Zone de Dégâts</div></div>
+                            <div class="text-sm text-gray-400 pl-12">Crée une zone qui inflige des dégâts quand le joueur marche dessus</div>
+                        </button>
+                        <button onclick="setPrompt('Crée un pad qui téléporte le joueur à une position')" class="w-full text-left p-5 bg-black/40 rounded-2xl hover:bg-black/60 border-2 border-orange-500/20 hover:border-orange-500/50 transition-all">
+                            <div class="flex items-center gap-3 mb-2"><span class="text-3xl">🌀</span><div class="font-bold text-orange-400">Téléporteur</div></div>
+                            <div class="text-sm text-gray-400 pl-12">Crée un pad qui téléporte le joueur à une position</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="bg-white/5 backdrop-blur-xl rounded-3xl border-2 border-orange-500/30 overflow-hidden">
+                <div class="flex items-center justify-between p-6 border-b-2 border-orange-500/30 bg-black/40">
+                    <h2 class="text-2xl font-bold flex items-center gap-3"><span class="text-3xl">💻</span> Your Code</h2>
+                    <div class="flex gap-2">
+                        <button onclick="copyCode()" id="copyBtn" class="hidden p-3 bg-white/10 rounded-xl hover:bg-white/20 transition-colors" title="Copier">
+                            📋
+                        </button>
+                        <button onclick="sendToPlugin()" id="sendPluginBtn" class="hidden px-4 py-3 bg-green-500/20 border border-green-500 text-green-400 rounded-xl hover:bg-green-500/30 transition-colors flex items-center gap-2 font-bold">
+                            <span>🔌</span> <span id="sendText">Send to Studio</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6 h-[700px] overflow-auto bg-black/40">
+                    <div id="codeOutput" class="h-full flex items-center justify-center text-gray-500">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4 opacity-50">💻</div>
+                            <p>Your code will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let messagesLeft = 10;
+        let pluginConnected = false;
+        let sessionId = '';
+        let currentCode = '';
+        let currentPrompt = '';
+
+        function showApp() {
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('generatorApp').classList.remove('hidden');
+        }
+
+        function showLanding() {
+            document.getElementById('landingPage').classList.remove('hidden');
+            document.getElementById('generatorApp').classList.add('hidden');
+        }
+
+        function setPrompt(text) {
+            document.getElementById('promptInput').value = text;
+            detectLocation();
+        }
+
+        function detectLocation() {
+            const prompt = document.getElementById('promptInput').value.toLowerCase();
+            if (!prompt) {
+                document.getElementById('locationInfo').classList.add('hidden');
+                return;
+            }
+
+            let location = 'ServerScriptService';
+            
+            if (prompt.match(/\b(voler|fly|double jump|sprint|dash|character)\b/)) {
+                location = 'StarterPlayer → StarterCharacterScripts';
+            } else if (prompt.match(/\b(gui|interface|menu|button|screen|shop)\b/)) {
+                location = 'StarterGui';
+            } else if (prompt.match(/\b(tool|sword|gun|weapon|épée|arme)\b/)) {
+                location = 'ReplicatedStorage → Tools';
+            } else if (prompt.match(/\b(teleport|pad|zone|door|porte|part)\b/)) {
+                location = 'Workspace';
+            }
+
+            document.getElementById('detectedLoc').textContent = location;
+            document.getElementById('locationInfo').classList.remove('hidden');
+        }
+
+        async function generateCode() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt || messagesLeft <= 0) return;
+
+            currentPrompt = prompt;
+            const btn = document.getElementById('generateBtn');
+            const icon = document.getElementById('generateIcon');
+            const text = document.getElementById('generateText');
+            
+            icon.textContent = '⏳';
+            text.textContent = 'Generating...';
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+
+            try {
+                const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=AIzaSyAycfIw5Hhl61tIAq7Mz5uwg1ewUpdZ4CE", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ 
+                            parts: [{ 
+                                text: `You are an expert Roblox Lua programmer. Generate ONLY clean, well-commented, production-ready Lua code for the following request. Do not include any explanations, markdown formatting, or code block markers - just pure Lua code that can be directly copied into Roblox Studio.
+
+Request: "${prompt}"
+
+Requirements:
+- Use proper Roblox API best practices
+- Include helpful comments
+- Handle errors appropriately
+- Use modern Lua syntax
+- Make the code efficient and readable` 
+                            }] 
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                let code = data.candidates[0].content.parts[0].text;
+                
+                // Nettoyer le code
+                code = code.replace(/```lua\n?/g, '').replace(/```/g, '').trim();
+                
+                currentCode = code;
+                document.getElementById('codeOutput').innerHTML = `<pre class="text-sm font-mono text-green-400"><code>${escapeHtml(code)}</code></pre>`;
+                document.getElementById('copyBtn').classList.remove('hidden');
+                
+                if (pluginConnected) {
+                    document.getElementById('sendPluginBtn').classList.remove('hidden');
+                }
+                
+                messagesLeft--;
+                document.getElementById('msgCount').textContent = messagesLeft;
+                
+                if (messagesLeft <= 0) {
+                    icon.textContent = '🚫';
+                    text.textContent = 'Limit Reached';
+                } else {
+                    icon.textContent = '✨';
+                    text.textContent = 'Generate';
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('❌ Erreur lors de la génération. Vérifie ta connexion internet.');
+                icon.textContent = '✨';
+                text.textContent = 'Generate';
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(currentCode);
+            const btn = document.getElementById('copyBtn');
+            btn.textContent = '✅';
+            setTimeout(() => btn.textContent = '📋', 2000);
+        }
+
+        function openPluginModal() {
+            sessionId = Math.random().toString(36).substring(2, 10).toUpperCase();
+            document.getElementById('sessionCode').textContent = sessionId;
+            document.getElementById('pluginModal').classList.remove('hidden');
+        }
+
+        function closePluginModal() {
+            document.getElementById('pluginModal').classList.add('hidden');
+        }
+
+        function confirmConnection() {
+            pluginConnected = true;
+            closePluginModal();
+            
+            const btn = document.getElementById('pluginBtn');
+            btn.classList.add('bg-green-500/20', 'border-green-500', 'text-green-400');
+            document.getElementById('pluginText').textContent = 'Connected ✓';
+            
+            if (currentCode) {
+                document.getElementById('sendPluginBtn').classList.remove('hidden');
+            }
+        }
+
+        async function sendToPlugin() {
+            if (!pluginConnected || !currentCode) return;
+
+            const btn = document.getElementById('sendPluginBtn');
+            const textEl = document.getElementById('sendText');
+            const originalText = textEl.textContent;
+            
+            textEl.textContent = 'Sending...';
+            btn.disabled = true;
+
+            // Simulation d'envoi (remplace par ton vrai serveur)
+            setTimeout(() => {
+                alert(`✅ Script envoyé au plugin!\n📍 Emplacement: ${document.getElementById('detectedLoc').textContent}\n📝 Code: ${currentCode.split('\n')[0]}...`);
+                textEl.textContent = originalText;
+                btn.disabled = false;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
